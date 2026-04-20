@@ -1,0 +1,63 @@
+# Importing necessary libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.preprocessing import LabelEncoder
+import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
+
+# Loading the dataset
+# Example: Replace 'your_dataset.csv' with the actual dataset file path.
+df = pd.read_csv('your_dataset.csv')
+
+# Displaying the first few rows of the dataset to understand its structure
+print(df.head())
+
+# Preprocessing: Encoding categorical features (if any) using LabelEncoder
+# Example: 'column_name' is a categorical feature in the dataset
+label_encoder = LabelEncoder()
+
+# Apply label encoding for categorical columns if they exist
+for column in df.select_dtypes(include=['object']).columns:
+    df[column] = label_encoder.fit_transform(df[column])
+
+# Splitting the dataset into features (X) and target (y)
+X = df.drop('target', axis=1)  # 'target' is the dependent variable (replace with your actual target column name)
+y = df['target']  # Target variable
+
+# Splitting data into training and testing sets (70% training, 30% testing)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# Initializing the Decision Tree Classifier
+# You can adjust hyperparameters like 'criterion' (Gini or Entropy) and 'max_depth' to prevent overfitting
+dt_model = DecisionTreeClassifier(criterion='gini', max_depth=5, random_state=42)
+
+# Training the model on the training set
+dt_model.fit(X_train, y_train)
+
+# Making predictions on the test set
+y_pred_dt = dt_model.predict(X_test)
+
+# Evaluating the model's performance
+accuracy = accuracy_score(y_test, y_pred_dt)
+precision = precision_score(y_test, y_pred_dt, average='weighted')
+recall = recall_score(y_test, y_pred_dt, average='weighted')
+f1 = f1_score(y_test, y_pred_dt, average='weighted')
+
+# Displaying the performance metrics
+print(f"Decision Tree Performance:")
+print(f"Accuracy: {accuracy:.2f}")
+print(f"Precision: {precision:.2f}")
+print(f"Recall: {recall:.2f}")
+print(f"F1-Score: {f1:.2f}")
+
+# Visualizing the Decision Tree
+plt.figure(figsize=(12, 8))
+plot_tree(dt_model, filled=True, feature_names=X.columns, class_names=['Class 0', 'Class 1'], rounded=True)
+plt.title("Decision Tree Visualization")
+plt.show()
+
+# Saving the trained model (optional, for later use)
+import joblib
+joblib.dump(dt_model, 'decision_tree_model.pkl')
